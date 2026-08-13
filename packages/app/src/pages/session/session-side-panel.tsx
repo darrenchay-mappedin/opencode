@@ -80,7 +80,6 @@ export function SessionSidePanel(props: {
   focusReviewDiff: (path: string) => void
   reviewSnap: boolean
   size: Sizing
-  stacked?: boolean
 }) {
   const layout = useLayout()
   const settings = useSettings()
@@ -298,8 +297,7 @@ export function SessionSidePanel(props: {
         classList={{
           "bg-v2-background-bg-base": settings.general.newLayoutDesigns(),
           "bg-background-base": !settings.general.newLayoutDesigns(),
-          "h-full shrink-0": !props.stacked,
-          "h-full min-h-0": props.stacked,
+          "h-full": true,
           "pointer-events-none": !open(),
           "transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] motion-reduce:transition-none":
             !props.size.active() && !props.reviewSnap,

@@ -27,7 +27,7 @@ import { createSizing, focusTerminalById } from "@/pages/session/helpers"
 import { getTerminalHandoff, setTerminalHandoff } from "@/pages/session/handoff"
 import { useSessionLayout } from "@/pages/session/session-layout"
 
-export function TerminalPanelV2(props: { stacked?: boolean } = {}) {
+export function TerminalPanelV2() {
   const layout = useLayout()
   const terminal = useTerminal()
   const sdk = useSDK()
@@ -55,11 +55,8 @@ export function TerminalPanelV2(props: { stacked?: boolean } = {}) {
 
   const max = () => store.view * 0.6
   const pane = () => Math.min(height(), max())
-  const stacked = createMemo(() => isDesktop() && props.stacked)
-  const panelHeight = createMemo(() =>
-    isDesktop() ? (stacked() ? `${pane()}px` : "100%") : opened() ? `${pane()}px` : "0px",
-  )
-  const contentHeight = createMemo(() => (isDesktop() ? (stacked() ? `${pane()}px` : "100%") : `${pane()}px`))
+  const panelHeight = createMemo(() => (opened() ? `${pane()}px` : "0px"))
+  const contentHeight = createMemo(() => `${pane()}px`)
   const newTerminalKeybind = createMemo(() => command.keybindParts("terminal.new"))
 
   onMount(() => {
@@ -172,40 +169,39 @@ export function TerminalPanelV2(props: { stacked?: boolean } = {}) {
       aria-label={language.t("terminal.title")}
       aria-hidden={!opened()}
       inert={!opened()}
-      class="relative shrink-0 overflow-hidden bg-v2-background-bg-base"
+      class="relative w-full shrink-0 overflow-hidden bg-v2-background-bg-base"
       classList={{
-        "w-full": !isDesktop() || stacked(),
-        "min-w-0 h-full flex-1": isDesktop() && opened() && !stacked(),
-        "w-0 h-full pointer-events-none": isDesktop() && !opened(),
         "rounded-[10px] shadow-[var(--v2-elevation-raised)]": isDesktop() && newLayout(),
         "transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[height] motion-reduce:transition-none":
-          !isDesktop() && !size.active(),
+          !size.active(),
+        "pointer-events-none": !opened(),
       }}
       style={{ height: panelHeight() }}
     >
-      <div classList={{ "md:hidden": !stacked(), hidden: stacked() }} onPointerDown={() => size.start()}>
-        <ResizeHandle
-          classList={{
-            "-top-1": newLayout(),
-          }}
-          direction="vertical"
-          size={pane()}
-          min={100}
-          max={max()}
-          collapseThreshold={50}
-          onResize={(next) => {
-            size.touch()
-            layout.terminal.resize(next)
-          }}
-          onCollapse={close}
-        />
-      </div>
+      <Show when={opened()}>
+        <div onPointerDown={() => size.start()}>
+          <ResizeHandle
+            classList={{
+              "-top-1": newLayout(),
+            }}
+            direction="vertical"
+            size={pane()}
+            min={100}
+            max={max()}
+            collapseThreshold={50}
+            onResize={(next) => {
+              size.touch()
+              layout.terminal.resize(next)
+            }}
+            onCollapse={close}
+          />
+        </div>
+      </Show>
       <div
         class="absolute inset-0 flex flex-col overflow-hidden"
         classList={{
           "border-t border-border-weak-base": opened() && !isDesktop(),
-          "border-t border-border-weaker-base": opened() && stacked() && !newLayout(),
-          "border-l border-border-weaker-base": opened() && isDesktop() && !newLayout(),
+          "border-t border-border-weaker-base": opened() && !newLayout(),
           "pointer-events-none": !opened(),
         }}
         style={{ height: contentHeight() }}
